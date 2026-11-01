@@ -91,8 +91,8 @@ podman run -d \
   -v "${PROJECTS_DIR}:/root/projects:Z" \
   -v "${DATA_DIR}:/root/.local/share/opencode:Z" \
   -v "${CONFIG_DIR}:/root/.config:Z" \
-  -v "${SSH_DIR}:/root/.ssh,Z" \
-  -v "${GITCONFIG_FILE}:/root/.gitconfig,Z" \
+  -v "${SSH_DIR}:/root/.ssh:Z" \
+  -v "${GITCONFIG_FILE}:/root/.gitconfig:Z" \
   -e OPENCHAMBER_UI_PASSWORD="${UI_PASSWORD}" \
   "${IMAGE_NAME}"
 
