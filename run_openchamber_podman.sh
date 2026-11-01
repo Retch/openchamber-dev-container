@@ -88,7 +88,7 @@ podman run -d \
   --name "${CONTAINER_NAME}" \
   --restart unless-stopped \
   -p "127.0.0.1:${HOST_PORT}:3000" \
-  -v "${PROJECTS_DIR}:/projects:Z" \
+  -v "${PROJECTS_DIR}:/root/projects:Z" \
   -v "${DATA_DIR}:/root/.local/share/opencode:Z" \
   -v "${CONFIG_DIR}:/root/.config:Z" \
   -v "${SSH_DIR}:/root/.ssh,Z" \
