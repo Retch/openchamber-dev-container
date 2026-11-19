@@ -36,6 +36,7 @@ it is decided at build time:
   default and also backs `UV_PYTHON` and the `python3`/`python` links,
   `EXTRA_PYTHON_VERSIONS` installs more.
 - **opencode** and **@openchamber/web**
+- **Chromium and Chrome DevTools MCP** for headless browser debugging
 - **ArtCraft apps** from `artcraft-apps.conf`, registered as MCP servers
 
 `node-versions.conf` and `python-versions.conf` are required: the script exits
@@ -48,7 +49,7 @@ the next rebuild.
 
 ## Configuration
 
-Four config files in this directory are read on startup:
+Five config files in this directory are read on startup:
 
 | File                   | Purpose                                                             |
 | ---------------------- | ------------------------------------------------------------------- |
@@ -56,10 +57,11 @@ Four config files in this directory are read on startup:
 | `node-versions.conf`   | Node version for opencode and openchamber, plus additional versions |
 | `python-versions.conf` | Default python version for uv, plus additional versions             |
 | `artcraft-apps.conf`   | ArtCraft suite apps to install and register as MCP servers          |
+| `chrome-devtools.conf` | Whether to install Chromium and the Chrome DevTools MCP             |
 
-`container.conf` and `artcraft-apps.conf` are optional, the script supplies
-their defaults. The two version conf files are not: they define the only place
-where the Node and Python versions are written down.
+`container.conf`, `artcraft-apps.conf` and `chrome-devtools.conf` are optional,
+the script supplies their defaults. The two version conf files are not: they
+define the only place where the Node and Python versions are written down.
 
 ### Python (uv)
 
@@ -114,3 +116,19 @@ template has to start with `{` and end with `}`; comments in between are fine.
 
 The templates are read when the image is built, so rerun
 `./run_openchamber_podman.sh` after changing one.
+
+### Chrome DevTools MCP
+
+`chrome-devtools.conf` decides whether the feature is installed. `CHROME_DEVTOOLS_MCP="yes"`
+installs Chromium and `chrome-devtools-mcp`; an empty value installs neither.
+
+The build installs `chrome-devtools-mcp` without a version pin. OpenCode starts
+the installed executable directly, without `npx`.
+`register-chrome-devtools-mcp.sh` adds the entry from
+`extra_mcp_templates/chrome-devtools.jsonc` after the ArtCraft installer,
+even when no ArtCraft apps are selected.
+
+Chromium runs headless with a temporary profile. Heap analysis and experimental
+WebMCP are enabled; MCP usage statistics, CrUX lookups, and MCP update checks
+are disabled. The Chromium sandbox is disabled because the container runs as
+root, so only use the browser with trusted pages.

@@ -25,9 +25,16 @@ ARG EXTRA_PYTHON_VERSIONS=""
 
 ARG ARTCRAFT_APPS=""
 
+ARG CHROME_DEVTOOLS_MCP=""
+
 RUN if [ -z "${NODE_VERSION}" ] || [ -z "${PYTHON_VERSION}" ]; then \
         echo "ERROR: NODE_VERSION and PYTHON_VERSION build args are required (node-versions.conf / python-versions.conf)" >&2; \
         exit 1; \
+    fi
+
+# Chromium is only needed by the Chrome DevTools MCP.
+RUN if [ "${CHROME_DEVTOOLS_MCP}" = "yes" ]; then \
+        dnf install -y chromium && dnf clean all; \
     fi
 
 RUN mkdir -p $NVM_DIR && \
@@ -42,7 +49,12 @@ RUN bash -c 'source $NVM_DIR/nvm.sh && \
     curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path'
 
 RUN bash -c 'source $NVM_DIR/nvm.sh && nvm use default && \
-    npm install -g @openchamber/web'
+    npm install -g @openchamber/web && \
+    if [ "$CHROME_DEVTOOLS_MCP" = "yes" ]; then \
+        npm install -g chrome-devtools-mcp && \
+        ln -sf "$(npm prefix -g)/bin/chrome-devtools-mcp" /usr/local/bin/chrome-devtools-mcp && \
+        /usr/local/bin/chrome-devtools-mcp --version; \
+    fi'
 
 RUN bash -c 'source $NVM_DIR/nvm.sh && \
     ln -sf "$(nvm which default)" /usr/local/bin/node && \
@@ -81,11 +93,21 @@ COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
 COPY artcraft_mcp_templates/ /usr/local/share/artcraft_mcp_templates/
+COPY extra_mcp_templates/ /usr/local/share/extra_mcp_templates/
 
 COPY install-artcraft-apps.sh /usr/local/bin/install-artcraft-apps.sh
 RUN chmod +x /usr/local/bin/install-artcraft-apps.sh
 
 RUN /usr/local/bin/install-artcraft-apps.sh && rm /usr/local/bin/install-artcraft-apps.sh
+
+COPY register-chrome-devtools-mcp.sh /usr/local/bin/register-chrome-devtools-mcp.sh
+RUN if [ "${CHROME_DEVTOOLS_MCP}" = "yes" ]; then \
+        parser_dir="$(mktemp -d)" && \
+        trap 'rm -rf "$parser_dir"' EXIT && \
+        npm install --prefix "$parser_dir" --ignore-scripts --no-package-lock --no-audit --no-fund jsonc-parser && \
+        NODE_PATH="$parser_dir/node_modules" bash /usr/local/bin/register-chrome-devtools-mcp.sh; \
+    fi && \
+    rm /usr/local/bin/register-chrome-devtools-mcp.sh
 
 WORKDIR /projects
 EXPOSE 3000

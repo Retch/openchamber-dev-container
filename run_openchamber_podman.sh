@@ -48,6 +48,13 @@ if [ -f "${ARTCRAFT_CONFIG_FILE}" ]; then
     source "${ARTCRAFT_CONFIG_FILE}"
 fi
 
+CHROME_DEVTOOLS_MCP=""
+CHROME_DEVTOOLS_CONFIG_FILE="${SCRIPT_DIR}/chrome-devtools.conf"
+if [ -f "${CHROME_DEVTOOLS_CONFIG_FILE}" ]; then
+    # shellcheck source=/dev/null
+    source "${CHROME_DEVTOOLS_CONFIG_FILE}"
+fi
+
 PROJECTS_DIR="./projects"
 DATA_DIR="./data_opencode"
 CONFIG_DIR="./config_openchamber"
@@ -65,6 +72,7 @@ echo "==> Build container image (${IMAGE_NAME})..."
 echo "    Node ${NODE_VERSION} (default), additional: ${EXTRA_NODE_VERSIONS:-none}"
 echo "    Python ${PYTHON_VERSION} (default), additional: ${EXTRA_PYTHON_VERSIONS:-none}"
 echo "    ArtCraft apps: ${ARTCRAFT_APPS:-none}"
+echo "    Chrome DevTools MCP: ${CHROME_DEVTOOLS_MCP:-no}"
 podman build \
     --no-cache \
     --build-arg "NODE_VERSION=${NODE_VERSION}" \
@@ -72,6 +80,7 @@ podman build \
     --build-arg "PYTHON_VERSION=${PYTHON_VERSION}" \
     --build-arg "EXTRA_PYTHON_VERSIONS=${EXTRA_PYTHON_VERSIONS}" \
     --build-arg "ARTCRAFT_APPS=${ARTCRAFT_APPS}" \
+    --build-arg "CHROME_DEVTOOLS_MCP=${CHROME_DEVTOOLS_MCP}" \
     -t "${IMAGE_NAME}" "${SCRIPT_DIR}"
 
 if podman ps -a --format '{{.Names}}' | grep -Eq "^${CONTAINER_NAME}\$"; then
