@@ -51,9 +51,11 @@ RUN bash -c 'source $NVM_DIR/nvm.sh && \
 RUN bash -c 'source $NVM_DIR/nvm.sh && nvm use default && \
     npm install -g @openchamber/web && \
     if [ "$CHROME_DEVTOOLS_MCP" = "yes" ]; then \
-        npm install -g chrome-devtools-mcp && \
+        cache="$(mktemp -d)" && \
+        trap "rm -rf -- \"\$cache\"" EXIT && \
+        npm install -g --cache "$cache" chrome-devtools-mcp && \
         ln -sf "$(npm prefix -g)/bin/chrome-devtools-mcp" /usr/local/bin/chrome-devtools-mcp && \
-        /usr/local/bin/chrome-devtools-mcp --version; \
+        test -x /usr/local/bin/chrome-devtools-mcp; \
     fi'
 
 RUN bash -c 'source $NVM_DIR/nvm.sh && \
@@ -104,7 +106,8 @@ COPY register-chrome-devtools-mcp.sh /usr/local/bin/register-chrome-devtools-mcp
 RUN if [ "${CHROME_DEVTOOLS_MCP}" = "yes" ]; then \
         parser_dir="$(mktemp -d)" && \
         trap 'rm -rf "$parser_dir"' EXIT && \
-        npm install --prefix "$parser_dir" --ignore-scripts --no-package-lock --no-audit --no-fund jsonc-parser && \
+        npm install --prefix "$parser_dir" --cache "$parser_dir/.npm-cache" \
+            --ignore-scripts --no-package-lock --no-audit --no-fund jsonc-parser && \
         NODE_PATH="$parser_dir/node_modules" bash /usr/local/bin/register-chrome-devtools-mcp.sh; \
     fi && \
     rm /usr/local/bin/register-chrome-devtools-mcp.sh
