@@ -37,8 +37,11 @@ RUN if [ "${CHROME_DEVTOOLS_MCP}" = "yes" ]; then \
         dnf install -y chromium && dnf clean all; \
     fi
 
+# Install latest nvm release (resolved at build time)
 RUN mkdir -p $NVM_DIR && \
-    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.8/install.sh | bash
+    nvm_version="$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/nvm-sh/nvm/releases/latest)" && \
+    nvm_version="${nvm_version##*/}" && \
+    curl -o- "https://raw.githubusercontent.com/nvm-sh/nvm/${nvm_version}/install.sh" | bash
 
 RUN bash -c 'source $NVM_DIR/nvm.sh && \
     for v in $EXTRA_NODE_VERSIONS; do \
