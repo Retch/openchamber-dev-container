@@ -1,0 +1,6 @@
+{
+  // __APP__ accepts no --automation-read-root / --automation-write-root yet
+  // (the suite standard) and runs unconfined. Delete once its CLI takes them.
+  "type": "local",
+  "command": ["__APP_CLI__", "mcp"]
+}

@@ -1,4 +1,4 @@
 {
   "type": "local",
-  "command": ["__APP_CLI__", "mcp"]
+  "command": ["__APP_CLI__", "mcp", "--automation-read-root", "/root/projects", "--automation-write-root", "/root/projects"]
 }

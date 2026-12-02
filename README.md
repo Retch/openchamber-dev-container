@@ -104,15 +104,31 @@ MCP server:
 `__APP__` and `__APP_CLI__` are replaced with the app name and its CLI. A
 template has to start with `{` and end with `}`; comments in between are fine.
 
-`artcraft_mcp_templates/pdfcraft.jsonc` for example gives pdfcraft its own
-`--root`, while the other apps fall back to the default without one:
+`default.jsonc` confines every app to the mounted projects directory with the
+suite's `--automation-read-root` / `--automation-write-root` flags. Each root
+grants one direction of file access; a root left out grants none, and upcoming
+app versions refuse to start without both flags, so they are not optional:
 
 ```jsonc
 {
   "type": "local",
-  "command": ["pdfcraft-cli", "mcp", "--root", "/projects"]
+  "command": ["__APP_CLI__", "mcp", "--automation-read-root", "/root/projects", "--automation-write-root", "/root/projects"]
 }
 ```
+
+Apps whose CLI does not take those flags yet get a bare template of their own —
+today `gridcraft.jsonc`, `lightcraft.jsonc` and `filmcraft.jsonc`, which run
+unconfined instead:
+
+```jsonc
+{
+  "type": "local",
+  "command": ["__APP_CLI__", "mcp"]
+}
+```
+
+Delete such a template once the app's CLI gains the flags; the default then
+covers it.
 
 The templates are read when the image is built, so rerun
 `./run_openchamber_podman.sh` after changing one.
