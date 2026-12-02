@@ -73,7 +73,7 @@ EXTRA_PYTHON_VERSIONS=""
 ```
 
 `PYTHON_VERSION` is the default: it backs `UV_PYTHON`, `python3` and `python`.
-uv works on the files in `/projects` right away (`uv run`, `uv sync`,
+uv works on the files in `/root/projects` right away (`uv run`, `uv sync`,
 `uv pip`, `uv tool install`), and `uv python install <version>` fetches further
 versions at runtime.
 
@@ -85,8 +85,8 @@ app and its `*-cli` into `/usr/bin`. Every app is then registered as an MCP
 server for opencode in `/etc/opencode/opencode.jsonc`, so the tools are
 available to agents right after the container starts.
 
-The apps work on the files in `/projects`, which is the `projects` directory of
-this repository.
+The apps work on the files in `/root/projects`, which is the `projects`
+directory of this repository; the container mounts it there.
 
 ```sh
 ARTCRAFT_APPS="pdfcraft wordcraft gridcraft"

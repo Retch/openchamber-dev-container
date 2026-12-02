@@ -112,7 +112,7 @@ RUN if [ "${CHROME_DEVTOOLS_MCP}" = "yes" ]; then \
     fi && \
     rm /usr/local/bin/register-chrome-devtools-mcp.sh
 
-WORKDIR /projects
+WORKDIR /root/projects
 EXPOSE 3000
 
 CMD ["/usr/local/bin/entrypoint.sh"]
